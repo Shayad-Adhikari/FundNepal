@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category }} Campaigns - FundNepal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'campaign_list' %}">Campaigns</a></li>
+                    <li class="breadcrumb-item active">{{ category }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Category Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            {% if category == "Medical" %}
+                            <i class="fas fa-heartbeat fa-3x"></i>
+                            {% elif category == "Education" %}
+                            <i class="fas fa-graduation-cap fa-3x"></i>
+                            {% elif category == "Disaster Relief" %}
+                            <i class="fas fa-hands-helping fa-3x"></i>
+                            {% elif category == "Community Development" %}
+                            <i class="fas fa-users fa-3x"></i>
+                            {% elif category == "Environment" %}
+                            <i class="fas fa-leaf fa-3x"></i>
+                            {% elif category == "Animal Welfare" %}
+                            <i class="fas fa-paw fa-3x"></i>
+                            {% else %}
+                            <i class="fas fa-hand-holding-heart fa-3x"></i>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <h2 class="mb-2">{{ category }} Campaigns</h2>
+                            <p class="mb-0">
+                                Discover and support amazing {{ category|lower }} causes in Nepal
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Count -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <p class="text-muted">
+                Showing {{ campaigns.count }} campaign{{ campaigns.count|pluralize }} in {{ category }}
+            </p>
+        </div>
+    </div>
+
+    <!-- Campaigns Grid -->
+    {% if campaigns %}
+    <div class="row">
+        {% for campaign in campaigns %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card campaign-card h-100">
+                <img src="{{ campaign.cover_image.url }}" class="card-img-top campaign-image" alt="{{ campaign.title }}">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ campaign.title }}</h5>
+                    <p class="card-text text-muted">{{ campaign.description|truncatewords:20 }}</p>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small class="text-muted">Progress</small>
+                            <small class="text-muted">{{ campaign.progress_percentage|floatformat:1 }}%</small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" style="width: {{ campaign.progress_percentage }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <strong>₹{{ campaign.current_amount|floatformat:0 }}</strong> raised
+                            <br><small class="text-muted">of ₹{{ campaign.target_amount|floatformat:0 }}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-primary">{{ campaign.get_category_display }}</span>
+                            {% if campaign.trending %}
+                            <span class="badge bg-warning text-dark ms-1">Trending</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-map-marker-alt"></i> {{ campaign.get_location_display }}
+                        </small>
+                        <small class="text-muted">{{ campaign.created_at|timesince }} ago</small>
+                    </div>
+                    
+                    <div class="mt-auto">
+                        <a href="{% url 'campaign_detail' campaign.pk %}" class="btn btn-primary w-100">View Campaign</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Back to All Campaigns -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="{% url 'campaign_list' %}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left"></i> Back to All Campaigns
+            </a>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- No Results -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-search fa-4x text-muted mb-4"></i>
+                    <h3>No {{ category|lower }} campaigns found</h3>
+                    <p class="text-muted mb-4">
+                        There are currently no active campaigns in this category. Check back later or browse other categories.
+                    </p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="{% url 'campaign_list' %}" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Browse All Campaigns
+                        </a>
+                        <a href="{% url 'campaign_create' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-plus"></i> Start a Campaign
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %} 

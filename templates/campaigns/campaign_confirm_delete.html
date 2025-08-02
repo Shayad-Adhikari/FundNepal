@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Campaign - FundNepal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-body p-5 text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-exclamation-triangle fa-4x text-warning"></i>
+                    </div>
+                    
+                    <h2 class="mb-3">Delete Campaign</h2>
+                    <p class="lead text-muted mb-4">
+                        Are you sure you want to delete "<strong>{{ object.title }}</strong>"?
+                    </p>
+                    
+                    <div class="alert alert-danger">
+                        <h6><i class="fas fa-info-circle"></i> This action cannot be undone!</h6>
+                        <p class="mb-0">
+                            Deleting this campaign will permanently remove:
+                        </p>
+                        <ul class="text-start mb-0">
+                            <li>All campaign information</li>
+                            <li>All donations made to this campaign</li>
+                            <li>All campaign updates</li>
+                        </ul>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-trash"></i> Yes, Delete Campaign
+                            </button>
+                            <a href="{% url 'campaign_detail' object.pk %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

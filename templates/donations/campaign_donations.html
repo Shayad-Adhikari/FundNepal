@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Donations for {{ campaign.title }} - FundNepal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'campaign_detail' campaign.pk %}">{{ campaign.title }}</a></li>
+                    <li class="breadcrumb-item active">Donations</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Campaign Summary -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-3">
+                            <img src="{{ campaign.cover_image.url }}" alt="{{ campaign.title }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;">
+                        </div>
+                        <div class="col-md-6">
+                            <h4 class="mb-2">{{ campaign.title }}</h4>
+                            <p class="text-muted mb-2">
+                                <i class="fas fa-map-marker-alt"></i> {{ campaign.get_location_display }}
+                                {% if campaign.location_detail %}- {{ campaign.location_detail }}{% endif %}
+                            </p>
+                            <div class="progress mb-2" style="height: 8px;">
+                                <div class="progress-bar" role="progressbar" style="width: {{ campaign.progress_percentage }}%"></div>
+                            </div>
+                            <small class="text-muted">
+                                ₹{{ campaign.current_amount|floatformat:0 }} raised of ₹{{ campaign.target_amount|floatformat:0 }} goal ({{ campaign.progress_percentage|floatformat:1 }}%)
+                            </small>
+                        </div>
+                        <div class="col-md-3 text-end">
+                            <h5 class="text-primary mb-1">{{ donations.count }}</h5>
+                            <small class="text-muted">Total Donations</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Donations List -->
+    {% if donations %}
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="fas fa-list"></i> All Donations
+            </h5>
+            <div>
+                <span class="badge bg-success">{{ donations.count }} donations</span>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            {% for donation in donations %}
+            <div class="border-bottom p-4 {% if forloop.last %}border-bottom-0{% endif %}">
+                <div class="row align-items-center">
+                    <div class="col-md-2">
+                        <div class="text-center">
+                            {% if donation.is_anonymous %}
+                            <div class="bg-secondary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <i class="fas fa-user-secret text-secondary"></i>
+                            </div>
+                            {% elif donation.donor.userprofile.avatar %}
+                            <img src="{{ donation.donor.userprofile.avatar.url }}" alt="Donor avatar" class="rounded-circle" style="width: 60px; height: 60px; object-fit: cover;">
+                            {% else %}
+                            <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <i class="fas fa-user text-primary"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="mb-1">
+                            {% if donation.is_anonymous %}
+                            <i class="fas fa-user-secret"></i> {{ donation.donor_name|default:"Anonymous" }}
+                            {% else %}
+                            <i class="fas fa-user"></i> {{ donation.display_name }}
+                            {% endif %}
+                        </h6>
+                        <small class="text-muted">
+                            <i class="fas fa-calendar"></i> {{ donation.created_at|date:"M d, Y" }} at {{ donation.created_at|time:"g:i A" }}
+                        </small>
+                        {% if donation.message %}
+                        <br><small class="text-muted">"{{ donation.message }}"</small>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h5 class="text-primary mb-1">₹{{ donation.amount|floatformat:2 }}</h5>
+                            <span class="badge bg-success">{{ donation.payment_status|title }}</span>
+                            <br><small class="text-muted">ID: {{ donation.transaction_id }}</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-end">
+                            {% if donation.is_anonymous %}
+                            <span class="badge bg-secondary">Anonymous</span>
+                            {% endif %}
+                            <br><small class="text-muted">{{ donation.created_at|timesince }} ago</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Donation Statistics -->
+    <div class="row mt-4">
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-rupee-sign fa-2x text-success mb-2"></i>
+                    <h4 class="mb-1">₹{{ campaign.current_amount|floatformat:2 }}</h4>
+                    <small class="text-muted">Total Raised</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                    <h4 class="mb-1">{{ donations.count }}</h4>
+                    <small class="text-muted">Total Donors</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-chart-line fa-2x text-info mb-2"></i>
+                    <h4 class="mb-1">{{ campaign.progress_percentage|floatformat:1 }}%</h4>
+                    <small class="text-muted">Goal Progress</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-heart fa-4x text-muted mb-4"></i>
+                    <h3>No donations yet</h3>
+                    <p class="text-muted mb-4">
+                        Your campaign hasn't received any donations yet. Share your campaign to start receiving support!
+                    </p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="{% url 'campaign_detail' campaign.pk %}" class="btn btn-primary">
+                            <i class="fas fa-share"></i> Share Campaign
+                        </a>
+                        <a href="{% url 'campaign_update_create' campaign.pk %}" class="btn btn-outline-primary">
+                            <i class="fas fa-plus"></i> Add Update
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Back to Campaign -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="{% url 'campaign_detail' campaign.pk %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Campaign
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %} 
